@@ -260,8 +260,6 @@ class _RemoteSessionScreenState extends State<RemoteSessionScreen> {
 
   void _onNextDisplay() => _stepDisplay(1);
 
-  void _onPrevDisplay() => _stepDisplay(-1);
-
   void _stepDisplay(int delta) {
     final pi = widget.ffi.ffiModel.pi;
     final count = pi.displays.length;
@@ -424,7 +422,6 @@ class _RemoteSessionScreenState extends State<RemoteSessionScreen> {
                 onMouseModeToggle: _onMouseModeToggle,
                 onClipboardPaste: _onClipboardPaste,
                 onNextDisplay: _onNextDisplay,
-                onPrevDisplay: _onPrevDisplay,
                 onFileSend: _onFileSend,
                 ffi: widget.ffi,
                 onSessionsTap: _onSessionsTap,

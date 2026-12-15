@@ -27,7 +27,6 @@ class PowerStrip extends StatefulWidget {
   final VoidCallback onMouseModeToggle;
   final VoidCallback onClipboardPaste;
   final VoidCallback onNextDisplay;
-  final VoidCallback onPrevDisplay;
   final VoidCallback onFileSend;
   final bool leftHanded;
   final FFI ffi;
@@ -47,7 +46,6 @@ class PowerStrip extends StatefulWidget {
     required this.onMouseModeToggle,
     required this.onClipboardPaste,
     required this.onNextDisplay,
-    required this.onPrevDisplay,
     required this.onFileSend,
     required this.ffi,
     this.onSessionsTap,
@@ -152,20 +150,6 @@ class _PowerStripState extends State<PowerStrip> {
         ),
     ]);
     _cmdPopupModifier = modifier;
-  }
-
-  // Double-tap on the display key: ◀ / ▶ for the previous or next remote display.
-  // A single tap steps to the next display directly.
-  void _toggleDisplayPopup() {
-    if (_cmdPopup != null) {
-      _dismissCmdPopup();
-      return;
-    }
-    _showPopup('display', [
-      ('◀', () { _dismissCmdPopup(); widget.onPrevDisplay(); }),
-      ('▶', () { _dismissCmdPopup(); widget.onNextDisplay(); }),
-    ]);
-    _popupTimer = Timer(const Duration(seconds: 4), _dismissCmdPopup);
   }
 
   // `perRow` wraps the buttons onto several centered lines (default: one line).
@@ -436,12 +420,6 @@ class _PowerStripState extends State<PowerStrip> {
       keyDef: scaled,
       modifierController: widget.modifierController,
       onTap: () => _handle(k),
-      onDoubleTap: k.type == KeyType.nextDisplay
-          ? () {
-              HapticFeedback.lightImpact();
-              _toggleDisplayPopup();
-            }
-          : null,
       // Read here so the Obx in _wrapScaled redraws on a display switch.
       child: k.type == KeyType.nextDisplay ? _displayIcon(k) : null,
       onPressStart: k.type == KeyType.regular
@@ -453,8 +431,8 @@ class _PowerStripState extends State<PowerStrip> {
     );
     final hasPopup = k.type == KeyType.modifier &&
         (k.keyName == 'meta' || k.keyName == 'control' || k.keyName == 'alt');
-    if (hasPopup || k.type == KeyType.nextDisplay) {
-      final link = _cellLink(hasPopup ? k.keyName : 'display');
+    if (hasPopup) {
+      final link = _cellLink(k.keyName);
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: 2 * scale),
         child: CompositedTransformTarget(

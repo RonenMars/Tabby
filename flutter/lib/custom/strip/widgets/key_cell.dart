@@ -19,9 +19,6 @@ class KeyCell extends StatelessWidget {
   final KeyDef keyDef;
   final ModifierController modifierController;
   final VoidCallback onTap;
-  // When set, the first tap waits kDoubleTapTimeout. A second tap in that
-  // window calls onDoubleTap and does not call onTap.
-  final VoidCallback? onDoubleTap;
 
   // Used for KeyType.regular — split press lifecycle so the held modifier
   // can stay down until the in-flight tap finishes (avoids a race where the
@@ -37,7 +34,6 @@ class KeyCell extends StatelessWidget {
     required this.keyDef,
     required this.modifierController,
     required this.onTap,
-    this.onDoubleTap,
     this.onPressStart,
     this.onPressEnd,
     this.child,
@@ -79,7 +75,6 @@ class KeyCell extends StatelessWidget {
       height: keyDef.height,
       mode: ModifierMode.off,
       onTap: onTap,
-      onDoubleTap: onDoubleTap,
       child: child,
     );
   }
@@ -127,7 +122,6 @@ class _KeyButton extends StatefulWidget {
   final double? height;
   final ModifierMode mode;
   final VoidCallback onTap;
-  final VoidCallback? onDoubleTap;
   final GestureLongPressStartCallback? onLongPressStart;
   final GestureLongPressEndCallback? onLongPressEnd;
   final Widget? child;
@@ -137,7 +131,6 @@ class _KeyButton extends StatefulWidget {
     required this.widthFactor,
     required this.mode,
     required this.onTap,
-    this.onDoubleTap,
     this.height,
     this.onLongPressStart,
     this.onLongPressEnd,
@@ -149,34 +142,6 @@ class _KeyButton extends StatefulWidget {
 }
 
 class _KeyButtonState extends State<_KeyButton> {
-  Timer? _singleTap;
-
-  @override
-  void dispose() {
-    _singleTap?.cancel();
-    super.dispose();
-  }
-
-  // GestureDetector.onDoubleTap still lets the second tap win as onTap.
-  // On the display key that second tap dismissed the ◀ / ▶ popup and stepped the display.
-  void _handleTap() {
-    final onDoubleTap = widget.onDoubleTap;
-    if (onDoubleTap == null) {
-      widget.onTap();
-      return;
-    }
-    if (_singleTap != null) {
-      _singleTap!.cancel();
-      _singleTap = null;
-      onDoubleTap();
-      return;
-    }
-    _singleTap = Timer(kDoubleTapTimeout, () {
-      _singleTap = null;
-      widget.onTap();
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final mode = widget.mode;
@@ -188,7 +153,7 @@ class _KeyButtonState extends State<_KeyButton> {
     };
     final fg = mode == ModifierMode.off ? AppTokens.colorTextHigh : Colors.white;
     return GestureDetector(
-      onTap: _handleTap,
+      onTap: widget.onTap,
       onLongPressStart: widget.onLongPressStart,
       onLongPressEnd: widget.onLongPressEnd,
       child: _KeyVisual(
