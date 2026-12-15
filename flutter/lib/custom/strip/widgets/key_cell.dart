@@ -19,9 +19,6 @@ class KeyCell extends StatelessWidget {
   final KeyDef keyDef;
   final ModifierController modifierController;
   final VoidCallback onTap;
-  // When set, the first tap waits kDoubleTapTimeout. A second tap in that
-  // window calls onDoubleTap and does not call onTap.
-  final VoidCallback? onDoubleTap;
 
   // Used for KeyType.regular — split press lifecycle so the held modifier
   // can stay down until the in-flight tap finishes (avoids a race where the
@@ -29,14 +26,17 @@ class KeyCell extends StatelessWidget {
   final AsyncCallback? onPressStart;
   final VoidCallback? onPressEnd;
 
+  // Drawn instead of keyDef.label on a plain tap key.
+  final Widget? child;
+
   const KeyCell({
     super.key,
     required this.keyDef,
     required this.modifierController,
     required this.onTap,
-    this.onDoubleTap,
     this.onPressStart,
     this.onPressEnd,
+    this.child,
   });
 
   @override
@@ -75,7 +75,43 @@ class KeyCell extends StatelessWidget {
       height: keyDef.height,
       mode: ModifierMode.off,
       onTap: onTap,
-      onDoubleTap: onDoubleTap,
+      child: child,
+    );
+  }
+}
+
+// A screen with the number of the remote display being shown.
+class DisplayNumberIcon extends StatelessWidget {
+  // Null when no single display is shown.
+  final int? number;
+  final String semanticLabel;
+
+  const DisplayNumberIcon({
+    super.key,
+    required this.number,
+    required this.semanticLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Icon(Icons.monitor,
+            size: 28,
+            color: AppTokens.colorTextHigh,
+            semanticLabel: semanticLabel),
+        if (number != null)
+          // Lifted to sit in the screen, above the stand.
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              '$number',
+              style: AppTokens.fontKey.copyWith(
+                  color: AppTokens.colorTextHigh, fontSize: 11, height: 1),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -86,19 +122,19 @@ class _KeyButton extends StatefulWidget {
   final double? height;
   final ModifierMode mode;
   final VoidCallback onTap;
-  final VoidCallback? onDoubleTap;
   final GestureLongPressStartCallback? onLongPressStart;
   final GestureLongPressEndCallback? onLongPressEnd;
+  final Widget? child;
 
   const _KeyButton({
     required this.label,
     required this.widthFactor,
     required this.mode,
     required this.onTap,
-    this.onDoubleTap,
     this.height,
     this.onLongPressStart,
     this.onLongPressEnd,
+    this.child,
   });
 
   @override
@@ -106,34 +142,6 @@ class _KeyButton extends StatefulWidget {
 }
 
 class _KeyButtonState extends State<_KeyButton> {
-  Timer? _singleTap;
-
-  @override
-  void dispose() {
-    _singleTap?.cancel();
-    super.dispose();
-  }
-
-  // GestureDetector.onDoubleTap still lets the second tap win as onTap.
-  // On ⊞ that second tap dismissed the ◀ / ▶ popup and stepped the display.
-  void _handleTap() {
-    final onDoubleTap = widget.onDoubleTap;
-    if (onDoubleTap == null) {
-      widget.onTap();
-      return;
-    }
-    if (_singleTap != null) {
-      _singleTap!.cancel();
-      _singleTap = null;
-      onDoubleTap();
-      return;
-    }
-    _singleTap = Timer(kDoubleTapTimeout, () {
-      _singleTap = null;
-      widget.onTap();
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final mode = widget.mode;
@@ -145,7 +153,7 @@ class _KeyButtonState extends State<_KeyButton> {
     };
     final fg = mode == ModifierMode.off ? AppTokens.colorTextHigh : Colors.white;
     return GestureDetector(
-      onTap: _handleTap,
+      onTap: widget.onTap,
       onLongPressStart: widget.onLongPressStart,
       onLongPressEnd: widget.onLongPressEnd,
       child: _KeyVisual(
@@ -154,6 +162,7 @@ class _KeyButtonState extends State<_KeyButton> {
         height: widget.height,
         bg: bg,
         fg: fg,
+        child: widget.child,
       ),
     );
   }
@@ -242,6 +251,7 @@ class _KeyVisual extends StatelessWidget {
   final double? height;
   final Color bg;
   final Color fg;
+  final Widget? child;
 
   const _KeyVisual({
     required this.label,
@@ -249,6 +259,7 @@ class _KeyVisual extends StatelessWidget {
     required this.bg,
     required this.fg,
     this.height,
+    this.child,
   });
 
   @override
@@ -262,12 +273,13 @@ class _KeyVisual extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTokens.radiusKey),
       ),
       alignment: Alignment.center,
-      child: Text(
-        label,
-        style: AppTokens.fontKey.copyWith(color: fg, fontSize: 14),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      child: child ??
+          Text(
+            label,
+            style: AppTokens.fontKey.copyWith(color: fg, fontSize: 14),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
     );
   }
 }
