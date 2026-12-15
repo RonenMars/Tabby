@@ -43,14 +43,14 @@ StripLayout stripLayoutForPlatform(String platform) {
           KeyDef(label: '⌨', keyName: '', type: KeyType.keyboardToggle, widthFactor: 0.7),
         ],
       ),
-      // Row 2: 🖥 + ⌫ + ⌦ + ⎵ + ⊞ (left)  |  ← ↓ ↑ → (right)
+      // Row 2: 🖥 + ⌫ + ⌦ + ⎵ + next display (left)  |  ← ↓ ↑ → (right)
       StripRow(
         left: [
           KeyDef(label: '🖥', keyName: '', type: KeyType.displaySwitch, widthFactor: 0.7, height: 48),
           KeyDef(label: '⌫', keyName: 'backspace', type: KeyType.regular, widthFactor: 1.0, height: 48),
           KeyDef(label: '⌦', keyName: 'delete', type: KeyType.regular, widthFactor: 1.0, height: 48),
           KeyDef(label: '⎵', keyName: 'space', type: KeyType.regular, widthFactor: 1.2, height: 48),
-          KeyDef(label: '⊞', keyName: '', type: KeyType.nextDisplay, widthFactor: 0.8, height: 48),
+          KeyDef(label: 'Next display', keyName: '', type: KeyType.nextDisplay, widthFactor: 1.0, height: 48),
         ],
         right: [
           KeyDef(label: '←', keyName: 'left', type: KeyType.regular, widthFactor: 1.0, height: 48),

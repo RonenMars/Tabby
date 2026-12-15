@@ -41,7 +41,7 @@ void main() {
     final row = stripLayoutForPlatform(kPeerPlatformMacOS).rows[1];
     final all = [...row.left, ...row.middle, ...row.right].map((k) => k.label);
 
-    expect(row.left.map((k) => k.label), ['🖥', '⌫', '⌦', '⎵', '⊞']);
+    expect(row.left.map((k) => k.label), ['🖥', '⌫', '⌦', '⎵', 'Next display']);
     expect(row.middle, isEmpty);
     expect(row.right.map((k) => k.label), ['←', '↓', '↑', '→']);
     expect(all.where(['⚡', 'Tab', '⌨', '📎', '💬', '⏫', '⏬', '⧉'].contains), isEmpty);

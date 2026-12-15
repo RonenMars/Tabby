@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/shared_state.dart';
+import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/models/model.dart';
 import 'package:get/get.dart';
 
@@ -152,7 +154,7 @@ class _PowerStripState extends State<PowerStrip> {
     _cmdPopupModifier = modifier;
   }
 
-  // Double-tap on ⊞: ◀ / ▶ for the previous or next remote display.
+  // Double-tap on the display key: ◀ / ▶ for the previous or next remote display.
   // A single tap steps to the next display directly.
   void _toggleDisplayPopup() {
     if (_cmdPopup != null) {
@@ -420,6 +422,14 @@ class _PowerStripState extends State<PowerStrip> {
     return _keyCell(k, scale);
   }
 
+  Widget _displayIcon(KeyDef k) {
+    final current = CurrentDisplayState.find(widget.ffi.id).value;
+    return DisplayNumberIcon(
+      number: current == kAllDisplayValue ? null : current + 1,
+      semanticLabel: k.label,
+    );
+  }
+
   Widget _keyCell(KeyDef k, double scale) {
     final scaled = scale < 1.0 ? k.copyWith(widthFactor: k.widthFactor * scale) : k;
     final cell = KeyCell(
@@ -432,6 +442,8 @@ class _PowerStripState extends State<PowerStrip> {
               _toggleDisplayPopup();
             }
           : null,
+      // Read here so the Obx in _wrapScaled redraws on a display switch.
+      child: k.type == KeyType.nextDisplay ? _displayIcon(k) : null,
       onPressStart: k.type == KeyType.regular
           ? () => _onRegularPressStart(k)
           : null,

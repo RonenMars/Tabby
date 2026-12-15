@@ -29,6 +29,9 @@ class KeyCell extends StatelessWidget {
   final AsyncCallback? onPressStart;
   final VoidCallback? onPressEnd;
 
+  // Drawn instead of keyDef.label on a plain tap key.
+  final Widget? child;
+
   const KeyCell({
     super.key,
     required this.keyDef,
@@ -37,6 +40,7 @@ class KeyCell extends StatelessWidget {
     this.onDoubleTap,
     this.onPressStart,
     this.onPressEnd,
+    this.child,
   });
 
   @override
@@ -76,6 +80,43 @@ class KeyCell extends StatelessWidget {
       mode: ModifierMode.off,
       onTap: onTap,
       onDoubleTap: onDoubleTap,
+      child: child,
+    );
+  }
+}
+
+// A screen with the number of the remote display being shown.
+class DisplayNumberIcon extends StatelessWidget {
+  // Null when no single display is shown.
+  final int? number;
+  final String semanticLabel;
+
+  const DisplayNumberIcon({
+    super.key,
+    required this.number,
+    required this.semanticLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Icon(Icons.monitor,
+            size: 28,
+            color: AppTokens.colorTextHigh,
+            semanticLabel: semanticLabel),
+        if (number != null)
+          // Lifted to sit in the screen, above the stand.
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              '$number',
+              style: AppTokens.fontKey.copyWith(
+                  color: AppTokens.colorTextHigh, fontSize: 11, height: 1),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -89,6 +130,7 @@ class _KeyButton extends StatefulWidget {
   final VoidCallback? onDoubleTap;
   final GestureLongPressStartCallback? onLongPressStart;
   final GestureLongPressEndCallback? onLongPressEnd;
+  final Widget? child;
 
   const _KeyButton({
     required this.label,
@@ -99,6 +141,7 @@ class _KeyButton extends StatefulWidget {
     this.height,
     this.onLongPressStart,
     this.onLongPressEnd,
+    this.child,
   });
 
   @override
@@ -115,7 +158,7 @@ class _KeyButtonState extends State<_KeyButton> {
   }
 
   // GestureDetector.onDoubleTap still lets the second tap win as onTap.
-  // On ⊞ that second tap dismissed the ◀ / ▶ popup and stepped the display.
+  // On the display key that second tap dismissed the ◀ / ▶ popup and stepped the display.
   void _handleTap() {
     final onDoubleTap = widget.onDoubleTap;
     if (onDoubleTap == null) {
@@ -154,6 +197,7 @@ class _KeyButtonState extends State<_KeyButton> {
         height: widget.height,
         bg: bg,
         fg: fg,
+        child: widget.child,
       ),
     );
   }
@@ -242,6 +286,7 @@ class _KeyVisual extends StatelessWidget {
   final double? height;
   final Color bg;
   final Color fg;
+  final Widget? child;
 
   const _KeyVisual({
     required this.label,
@@ -249,6 +294,7 @@ class _KeyVisual extends StatelessWidget {
     required this.bg,
     required this.fg,
     this.height,
+    this.child,
   });
 
   @override
@@ -262,12 +308,13 @@ class _KeyVisual extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTokens.radiusKey),
       ),
       alignment: Alignment.center,
-      child: Text(
-        label,
-        style: AppTokens.fontKey.copyWith(color: fg, fontSize: 14),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      child: child ??
+          Text(
+            label,
+            style: AppTokens.fontKey.copyWith(color: fg, fontSize: 14),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
     );
   }
 }
